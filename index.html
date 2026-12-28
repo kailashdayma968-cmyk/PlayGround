@@ -17,9 +17,9 @@ canvas{width:100%;height:100%;object-fit:contain;image-rendering:auto}.hud{posit
 <div id="touch"><div class="cluster"><button class="key" data-key="a">◀</button><button class="key" data-key="d">▶</button><button class="key" data-key="w">▲</button></div><div class="cluster"><button class="key attack" data-key="j">P</button><button class="key special" data-key="k">S</button><button class="key" data-key="l">B</button></div></div></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');let W=1280,H=720,DPR=1;
-function resize(){DPR=Math.min(devicePixelRatio||1,2);let r=cv.getBoundingRect?.()||cv.getBoundingClientRect();W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
-const keys={},touchKeys=new Set();addEventListener('keydown',e=>{keys[e.key.toLower=e.key.toLowerCase()]=true;e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;const on=e=>{e.prevent(e);touchKeys.add(k)},off=e=>{e.preventDefault();touchKeys.add(k);setTimeout(()=>touchKeys.delete(k),220)};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off)});
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);if(p1&&p2){p1.y=Math.min(p1.y,ground());p2.y=Math.min(p2.y,ground())}}addEventListener('resize',resize);resize();
+const keys={},touchKeys=new Set();addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;e.preventDefault()});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;e.preventDefault()});
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;const on=e=>{e.preventDefault();touchKeys.add(k);b.setPointerCapture?.(e.pointerId)},off=e=>{e.preventDefault();touchKeys.delete(k)};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)});
 function down(k){return keys[k]||touchKeys.has(k)}
 let active=false,over=false,time=99,last=0,shake=0,particles=[];const ground=()=>H*.82;
 function Fighter(x,side,gojo=false){return{x,y:ground(),vx:0,vy:0,w:58,h:128,side,gojo,hp:100,en:50,face:side===1?1:-1,hit:0,attack:0,block:0,cool:0,onGround:true,anim:0,combo:0}}
